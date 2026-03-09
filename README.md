@@ -1,53 +1,296 @@
 # AI Learning Assistant
 
-A modern, AI-powered learning platform that processes educational content from YouTube videos and PDFs, generates interactive flashcards and quizzes, and provides conversational AI assistance through Retrieval-Augmented Generation (RAG).
+A production-ready AI-powered learning platform with React frontend, Flask backend, SQLite database, and OpenAI integration.
 
-##  Architecture
+## 📋 Tech Stack
 
-```mermaid
-graph TB
-    A[Frontend - Next.js] --> B[API Gateway]
-    B --> C[Backend - FastAPI]
-    C --> D[Supabase Postgres]
-    C --> E[OpenAI API]
-    D --> F[pgvector Extension]
-    E --> G[Embeddings]
-    E --> H[Chat Completion]
+- **Frontend**: React 18 + Vite + TailwindCSS + Axios
+- **Backend**: Flask + SQLAlchemy ORM + SQLite
+- **AI**: OpenAI Embeddings + GPT-4o + RAG Search
+- **Features**: YouTube transcript extraction, PDF processing, flashcard generation, quiz creation, AI chat
 
-    subgraph "Data Flow"
-        I[YouTube/PDF Upload] --> J[Text Extraction]
-        J --> K[Chunking]
-        K --> L[Embedding Generation]
-        L --> M[Vector Storage]
-        M --> N[RAG Retrieval]
-        N --> O[AI Response]
-    end
+## 🚀 Quick Start
 
-    subgraph "Frontend Components"
-        P[UploadSection]
-        Q[FlashcardGrid]
-        R[QuizSection]
-        S[ChatWindow]
-    end
+### Prerequisites
+- Node.js 16+ and npm
+- Python 3.10+
+- OpenAI API key
 
-    subgraph "Backend Services"
-        T[YouTubeService]
-        U[PDFService]
-        V[ChunkService]
-        W[EmbeddingService]
-        X[RAGService]
-        Y[FlashcardService]
-        Z[QuizService]
-    end
+### Backend Setup
+
+```bash
+cd backend
+
+# Create virtual environment
+python -m venv venv
+source venv/Scripts/activate  # Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure environment
+cp .env.example .env
+# Edit .env and add your OPENAI_API_KEY
+
+# Run server
+python app/main.py
 ```
 
-##  Tech Stack
+Backend runs on: **http://localhost:8000**
+
+### Frontend Setup
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+Frontend runs on: **http://localhost:3000**
+
+## 📁 Project Structure
+
+```
+ai-learning-assistant/
+├── backend/                    # Flask API server
+│   ├── app/
+│   │   ├── main.py            # Flask app factory
+│   │   ├── config.py          # Configuration
+│   │   ├── db/
+│   │   │   ├── database.py    # SQLAlchemy setup
+│   │   │   └── models.py      # ORM models
+│   │   ├── routers/           # Flask blueprints
+│   │   │   ├── process_bp.py  # Video/PDF processing
+│   │   │   ├── generate_bp.py # Flashcards/Quiz generation
+│   │   │   └── chat_bp.py     # Chat endpoint
+│   │   └── services/          # Business logic
+│   │       ├── rag_service.py
+│   │       ├── embedding_service.py
+│   │       ├── flashcard_service.py
+│   │       ├── quiz_service.py
+│   │       ├── youtube_service.py
+│   │       ├── pdf_service.py
+│   │       └── chunk_service.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── MIGRATION_GUIDE.md
+│
+├── frontend/                   # React Vite app
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── VideoInput.jsx
+│   │   │   ├── SummarySection.jsx
+│   │   │   ├── FlashcardGrid.jsx
+│   │   │   ├── QuizSection.jsx
+│   │   │   └── ChatWindow.jsx
+│   │   ├── services/
+│   │   │   └── api.js         # API client
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   ├── .env
+│   └── README.md
+│
+└── README.md                  # This file
+```
+
+## ✨ Features
+
+### 1. **Content Processing**
+- Extract transcripts from YouTube videos
+- Upload and parse PDF documents
+- Automatic text chunking with overlap
+- OpenAI embeddings for semantic search
+
+### 2. **Learning Tools**
+- **Flashcards**: Auto-generated study cards with flip animation
+- **Quizzes**: Multiple-choice questions with scoring
+- **Chat**: RAG-enhanced Q&A with document context
+- **Summaries**: Content overview with processing metrics
+
+### 3. **Backend API**
+- `POST /api/process-video` - Process YouTube content
+- `POST /api/process-pdf` - Upload PDF files
+- `POST /api/chat` - Chat with RAG context
+- `POST /api/generate-flashcards` - Generate study cards
+- `POST /api/generate-quiz` - Generate quiz questions
+- `GET /health` - Server health check
+
+### 4. **User Experience**
+- Responsive design (mobile, tablet, desktop)
+- Real-time feedback and loading states
+- Error handling with user-friendly messages
+- Tab-based navigation
+- Smooth animations and transitions
+
+## 🔑 Environment Variables
+
+### Backend (.env)
+```
+OPENAI_API_KEY=sk-your-key-here
+DATABASE_URL=sqlite:///ailean.db
+SECRET_KEY=your-secret-key
+FLASK_ENV=development
+```
+
+### Frontend (.env)
+```
+VITE_API_BASE_URL=http://localhost:8000/api
+```
+
+## 📚 Database Schema
+
+### documents table
+- `id` (String, PK)
+- `content` (Text)
+- `embedding` (Array)
+- `source` (String)
+- `created_at` (DateTime)
+
+### chat_history table
+- `id` (String, PK)
+- `user_message` (Text)
+- `ai_response` (Text)
+- `created_at` (DateTime)
+
+## 🔄 How It Works
+
+1. **Content Upload**
+   - User provides YouTube URL or PDF file
+   - Backend extracts and chunks content
+   - OpenAI generates embeddings
+   - Data stored in SQLite
+
+2. **Search & Retrieve**
+   - User asks question or requests flashcards
+   - RAG service performs cosine similarity search
+   - Most relevant chunks retrieved as context
+
+3. **Generation**
+   - OpenAI GPT-4o processes context + user request
+   - Generates flashcards, quiz, or chat responses
+   - Results sent to frontend
+
+4. **Chat**
+   - User message + conversation history sent to backend
+   - RAG retrieves relevant document chunks
+   - System prompt includes context
+   - Streamed response to user
+
+## 🛠️ Development
+
+### Running Both Servers
+
+Terminal 1 - Backend:
+```bash
+cd backend
+source venv/Scripts/activate
+python app/main.py
+```
+
+Terminal 2 - Frontend:
+```bash
+cd frontend
+npm run dev
+```
+
+### Building for Production
+
+```bash
+# Backend
+pip install gunicorn
+gunicorn -w 4 app.main:app
+
+# Frontend
+npm run build
+# Serve dist/ folder with any static host
+```
+
+## 📖 Documentation
+
+- **Backend**: See [backend/MIGRATION_GUIDE.md](backend/MIGRATION_GUIDE.md)
+- **Frontend**: See [frontend/README.md](frontend/README.md)
+
+## 🐛 Troubleshooting
+
+### Backend Issues
+- **ModuleNotFoundError**: Run `pip install -r requirements.txt`
+- **Database locked**: SQLite doesn't support concurrent access. For production, migrate to PostgreSQL
+- **API timeout**: Increase timeout in vite.config.js proxy
+
+### Frontend Issues
+- **Can't connect to backend**: Ensure Flask is running on port 8000
+- **Dependencies not installing**: Run `npm ci` instead of `npm install`
+- **Port 3000 in use**: `npm run dev -- --port 3001`
+
+### General Issues
+- **CORS errors**: Verified Flask-CORS is enabled
+- **OpenAI errors**: Check API key and rate limits
+- **Embedding failures**: Verify OpenAI API key has embeddings access
+
+## 📈 Performance Optimization
+
+### Backend
+- Use connection pooling for database
+- Cache embeddings for frequently accessed chunks
+- Implement pagination for large datasets
+- Consider async task queue (Celery) for heavy processing
 
 ### Frontend
-- **Next.js 14** - React framework with App Router
-- **TypeScript** - Type-safe JavaScript
-- **TailwindCSS** - Utility-first CSS framework
-- **React Hooks** - State management
+- Code splitting with dynamic imports
+- Image optimization
+- Lazy loading of components
+- Service worker for offline support
+
+## 🔐 Security Considerations
+
+- Never commit .env files with real API keys
+- Use environment variables for sensitive data
+- Validate all user inputs
+- Implement rate limiting on backend
+- Use HTTPS in production
+- Add authentication/authorization layers
+- Sanitize user inputs
+
+## 🤝 Contributing
+
+Feel free to contribute improvements! Please:
+1. Follow the existing code style
+2. Create feature branches
+3. Submit pull requests with clear descriptions
+4. Test thoroughly before submitting
+
+## 📄 License
+
+MIT License - Feel free to use this project for learning and commercial purposes!
+
+## 🎓 Learning Resources
+
+- [React Docs](https://react.dev)
+- [Vite Guide](https://vitejs.dev/guide/)
+- [TailwindCSS](https://tailwindcss.com)
+- [Flask Documentation](https://flask.palletsprojects.com)
+- [OpenAI API](https://platform.openai.com/docs)
+- [SQLAlchemy ORM](https://docs.sqlalchemy.org)
+
+## 📞 Support
+
+For issues and questions:
+1. Check existing documentation
+2. Review troubleshooting sections
+3. Check backend/frontend specific READMEs
+4. Open an issue with clear description
+
+---
+
+**Ready to get started?** Follow the Quick Start section above! 🚀
 
 ### Backend
 - **FastAPI** - Modern Python web framework

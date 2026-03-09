@@ -1,4 +1,3 @@
-from app.db.supabase_client import get_supabase_client
 from app.services.youtube_service import YouTubeService
 from app.services.pdf_service import PDFService
 from app.services.chunk_service import ChunkService

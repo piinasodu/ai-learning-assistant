@@ -1,11 +1,9 @@
-fastapi
-uvicorn[standard]
-supabase
+flask
+flask-cors
+sqlalchemy
 openai
 youtube-transcript-api
 pypdf
 tiktoken
 pydantic
-python-multipart
 python-dotenv
-pgvector

@@ -1,40 +1,41 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from app.routers.process import router as process_router
-from app.routers.generate import router as generate_router
-from app.routers.chat import router as chat_router
+from flask import Flask
+from flask_cors import CORS
+from app.db.database import init_db
+from app.routers import process_bp, generate_bp, chat_bp
 import logging
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(
-    title="AI Learning Assistant API",
-    description="Backend API for AI-powered learning assistant",
-    version="1.0.0"
-)
+def create_app():
+    """Create and configure Flask app."""
+    app = Flask(__name__)
+    
+    # Initialize database
+    init_db()
+    
+    # CORS middleware
+    CORS(app, origins=["*"])
+    
+    # Register blueprints
+    app.register_blueprint(process_bp.bp, url_prefix="/api")
+    app.register_blueprint(generate_bp.bp, url_prefix="/api")
+    app.register_blueprint(chat_bp.bp, url_prefix="/api")
+    
+    @app.route("/", methods=["GET"])
+    def root():
+        """Root endpoint."""
+        return {"message": "AI Learning Assistant API"}
+    
+    @app.route("/health", methods=["GET"])
+    def health_check():
+        """Health check endpoint."""
+        return {"status": "healthy"}
+    
+    return app
 
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = create_app()
 
-# Include routers
-app.include_router(process_router, prefix="/api", tags=["processing"])
-app.include_router(generate_router, prefix="/api", tags=["generation"])
-app.include_router(chat_router, prefix="/api", tags=["chat"])
-
-@app.get("/")
-async def root():
-    """Root endpoint."""
-    return {"message": "AI Learning Assistant API"}
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy"}
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=8000)
